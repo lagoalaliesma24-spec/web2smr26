@@ -1,0 +1,9 @@
+.banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #333333;
+
+.caja p {
+    color: #006600;
+    font-size: 0.9rem;
+    line-height: 1.5;

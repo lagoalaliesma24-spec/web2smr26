@@ -1,0 +1,141 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    width: 90%;
+    max-width: 1000px;
+    background-color: #faffc2;
+    font-family: Arial, sans-serif;
+    color: #000000;
+    padding: 20px;
+}
+
+h1 {
+    font-family: 'Audiowide', cursive;
+    text-align: center;
+    color: #0000ff;
+    font-size: 2.8rem;
+    margin: 20px 0;
+}
+
+nav {
+    background-color: #f7a8b8;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+}
+
+nav ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+}
+
+nav li {
+    display: inline;
+    margin-right: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #0000ff;
+    font-size: 0.95rem;
+}
+
+nav a:hover {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.banner {
+    border: 1.5px dashed #e6a100;
+    padding: 10px 15px;
+    margin-bottom: 35px;
+    background-color: #faffc2;
+}
+
+.banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #333333;
+}
+
+main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.caja {
+    border: 2px solid #0000ff;
+    padding: 20px;
+    background-color: #faffc2;
+}
+
+.caja-izquierda {
+    width: 42%;
+    margin-top: 50px;
+}
+
+.caja-derecha {
+    width: 52%;
+}
+
+.caja p:first-child {
+    font-weight: bold;
+    text-decoration: underline;
+    color: #006600;
+    margin-top: 0;
+}
+
+.caja p {
+    color: #006600;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.caja p:nth-of-type(2) {
+    clear: both;
+    padding: 5px 0;
+}
+
+.bloque-flotante-1 {
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.bloque-flotante-2 {
+    overflow: hidden;
+}
+
+.img-izquierda {
+    float: left;
+    margin-right: 15px;
+    width: 100px;
+    height: auto;
+}
+
+.img-derecha {
+    float: right;
+    margin-left: 15px;
+    width: 80px;
+    height: auto;
+}
+
+footer {
+    clear: both;
+    margin-top: 40px;
+    font-size: 0.85rem;
+    color: #555555;
+}
+
+footer p {
+    margin: 4px 0;
+}
+
+footer em {
+    font-style: italic;
+}

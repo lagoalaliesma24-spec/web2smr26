@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARLOTA CITY - Next-Gen Web</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #050508;
+            color: white;
+            user-select: none;
+        }
+
+        /* Pantalla de Carga / Menú estilo Rockstar */
+        #menu {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 5, 25, 0.92), rgba(45, 10, 50, 0.88)),
+                        radial-gradient(circle at 70% 30%, #ff007f44, transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .title-wrap {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 72px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -2px;
+            background: linear-gradient(180deg, #ffffff 20%, #ff7eb3 60%, #ff007f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 8px 25px rgba(255, 0, 127, 0.6));
+            margin: 0;
+            line-height: 0.95;
+        }
+
+        .tagline {
+            font-size: 14px;
+            letter-spacing: 6px;
+            color: #00f2fe;
+            text-transform: uppercase;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: rgba(18, 18, 28, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 30px;
+            border-radius: 16px;
+            width: 380px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+        }
+
+        .field { margin-bottom: 22px; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ff7eb3;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #ddd;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #btn-rec { background: #e11d48; color: white; }
+        #btn-rec:hover { background: #be123c; }
+
+        #btn-start {
+            background: linear-gradient(90deg, #ff007f, #ff5e00);
+            color: white;
+            font-size: 18px;
+            margin-top: 10px;
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.4);
+        }
+        #btn-start:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(255, 0, 127, 0.6); }
+
+        /* HUD estilo GTA V / VI */
+        #hud {
+            display: none;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        #top-hud {
+            position: absolute;
+            top: 30px; right: 35px;
+            text-align: right;
+        }
+
+        #hud-title {
+            font-size: 24px;
+            font-weight: 900;
+            font-style: italic;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(255,0,127,0.8);
+        }
+
+        #hud-money {
+            font-size: 42px;
+            font-weight: 800;
+            color: #4ade80;
+            font-family: 'Impact', sans-serif;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        #minimap-frame {
+            position: absolute;
+            bottom: 30px; left: 30px;
+            width: 210px;
+            background: rgba(10, 10, 16, 0.75);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        #speed-hud {
+            position: absolute;
+            bottom: 30px; right: 35px;
+            text-align: right;
+        }
+
+        #speed-val {
+            font-size: 48px;
+            font-weight: 900;
+            font-style: italic;
+            color: #00f2fe;
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+            line-height: 1;
+        }
+
+        #speed-unit {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: #94a3b8;
+        }
+
+        #crosshair {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 6px; height: 6px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div id="menu">
+        <div class="title-wrap">
+            <h1 class="logo">CARLOTA CITY</h1>
+            <div class="tagline">Grand Theft Web • Edición Realista</div>
+        </div>
+
+        <div class="panel">
+            <div class="field">
+                <label>1. Escaneo Facial (Sube tu foto)</label>
+                <input type="file" id="photo-upload" accept="image/*">
+            </div>
+
+            <div class="field">
+                <label>2. Voz del Protagonista (3 segundos)</label>
+                <button id="btn-rec" class="btn">🎤 Grabar mi voz</button>
+                <div id="rec-msg" style="font-size:12px; color:#94a3b8; margin-top:8px;">Listo para grabar</div>
+            </div>
+
+            <button id="btn-start" class="btn">Jugar Modo Historia</button>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div id="crosshair"></div>
+        <div id="top-hud">
+            <div id="hud-title">CARLOTA CITY</div>
+            <div id="hud-money">$000,000</div>
+        </div>
+        <div id="minimap-frame">
+            <strong style="color:#00f2fe;">CONTROLES GTA:</strong><br>
+            <b>Ratón (Clic)</b>: Girar cámara 360°<br>
+            <b>W A S D</b>: Moverse / Conducir<br>
+            <b>SHIFT</b>: Correr / Turbo<br>
+            <b>F</b>: Entrar / Salir del coche<br>
+            <b>ESPACIO</b>: Tu Voz / Freno de mano
+        </div>
+        <div id="speed-hud">
+            <div id="speed-val">0</div>
+            <div id="speed-unit">KM/H • CARLOTA BEACH</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. PROCESAMIENTO DE CARA Y VOZ ---
+        let faceTex = null;
+        let audioBlobUrl = null;
+
+        document.getElementById('photo-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Crear textura envolvente suave para cabeza 3D
+                    const c = document.createElement('canvas');
+                    c.width = 512; c.height = 512;
+                    const ctx = c.getContext('2d');
+                    
+                    // Fondo tono piel por si la foto no cubre los lados
+                    ctx.fillStyle = '#d4a373';
+                    ctx.fillRect(0, 0, 512, 512);
+
+                    // Centrar el rostro en la zona frontal de la textura UV de la esfera
+                    const minDim = Math.min(img.width, img.height);
+                    const sx = (img.width - minDim) / 2;
+                    const sy = (img.height - minDim) / 2;
+                    ctx.drawImage(img, sx, sy, minDim, minDim, 128, 90, 256, 310);
+
+                    faceTex = new THREE.CanvasTexture(c);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-rec').addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const rec = new MediaRecorder(stream);
+                const chunks = [];
+                rec.ondataavailable = e => chunks.push(e.data);
+                rec.onstop = () => {
+                    audioBlobUrl = URL.createObjectURL(new Blob(chunks, { type: 'audio/wav' }));
+                    document.getElementById('rec-msg').innerText = "✅ Voz guardada (Pulsa ESPACIO jugando)";
+                    document.getElementById('btn-rec').innerText = "🎤 Grabar de nuevo";
+                };
+                rec.start();
+                document.getElementById('btn-rec').innerText = "🔴 Grabando...";
+                setTimeout(() => rec.stop(), 3000);
+            } catch {
+                alert("Permite el acceso al micrófono para grabar tu voz.");
+            }
+        });
+
+        // --- 2. MOTOR GRÁFICO 3D REALISTA ---
+        let scene, camera, renderer;
+        let player, leftLeg, rightLeg, leftArm, rightArm;
+        let car, brakeLights = [], wheels = [];
+        let inCar = false;
+        let money = 0;
+        let walkCycle = 0;
+
+        // Cámara orbital estilo GTA
+        let camYaw = 0;
+        let camPitch = 0.25;
+
+        const keys = {};
+        const colliders = [];
+        const cashDrops = [];
+
+        const carState = { speed: 0, angle: 0, steer: 0 };
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('hud').style.display = 'block';
+            initWorld();
+        });
+
+        function initWorld() {
+            scene = new THREE.Scene();
+            // Cielo degradado atardecer Vice City / Miami
+            scene.background = new THREE.Color(0x1a0b2e);
+            scene.fog = new THREE.FogExp2(0x1a0b2e, 0.0045);
+
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            document.body.appendChild(renderer.domElement);
+
+            // Bloqueo de ratón para girar cámara libremente como en GTA
+            renderer.domElement.addEventListener('click', () => {
+                renderer.domElement.requestPointerLock();
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (document.pointerLockElement === renderer.domElement) {
+                    camYaw -= e.movementX * 0.003;
+                    camPitch = Math.max(0.05, Math.min(1.1, camPitch + e.movementY * 0.003));
+                }
+            });
+
+            setupLighting();
+            buildEnvironment();
+            buildRealisticCharacter();
+            buildRealisticCar();
+            spawnCash();
+
+            window.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            loop();
+        }
+
+        function setupLighting() {
+            // Luz hemisférica (cielo rosa/violeta, suelo reflejo oscuro)
+            const hemi = new THREE.HemisphereLight(0xff7eb3, 0x1e293b, 0.85);
+            scene.add(hemi);
+
+            // Sol bajo de atardecer proyectando sombras largas y suaves
+            const sun = new THREE.DirectionalLight(0xff9e64, 1.8);
+            sun.position.set(120, 140, 80);
+            sun.castShadow = true;
+            sun.shadow.mapSize.width = 2048;
+            sun.shadow.mapSize.height = 2048;
+            sun.shadow.camera.near = 10;
+            sun.shadow.camera.far = 500;
+            const d = 160;
+            sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+            sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+            scene.add(sun);
+        }
+
+        function createAsphaltTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1e2028';
+            ctx.fillRect(0, 0, 512, 512);
+            // Granulado realista de asfalto
+            for (let i = 0; i < 15000; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? '#262933' : '#16181f';
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+            // Líneas viales
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(252, 0, 8, 512);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(40, 40);
+            return tex;
+        }
+
+        function createBuildingTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 256, 512);
+            // Ventanas iluminadas realistas
+            for (let y = 20; y < 490; y += 32) {
+                for (let x = 20; x < 230; x += 28) {
+                    const lit = Math.random();
+                    if (lit > 0.35) {
+                        ctx.fillStyle = lit > 0.85 ? '#38bdf8' : (lit > 0.6 ? '#fef08a' : '#334155');
+                        ctx.fillRect(x, y, 16, 20);
+                    }
+                }
+            }
+            return new THREE.CanvasTexture(c);
+        }
+
+        function buildEnvironment() {
+            // Suelo de asfalto con rugosidad
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(800, 800),
+                new THREE.MeshStandardMaterial({ map: createAsphaltTexture(), roughness: 0.75, metalness: 0.1 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Paseo marítimo / Playa al oeste
+            const beach = new THREE.Mesh(
+                new THREE.PlaneGeometry(250, 800),
+                new THREE.MeshStandardMaterial({ color: 0xd9b382, roughness: 0.9 })
+            );
+            beach.rotation.x = -Math.PI / 2;
+            beach.position.set(-220, 0.05, 0);
+            beach.receiveShadow = true;
+            scene.add(beach);
+
+            // Océano reflejante
+            const ocean = new THREE.Mesh(
+                new THREE.PlaneGeometry(400, 800),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.8 })
+            );
+            ocean.rotation.x = -Math.PI / 2;
+            ocean.position.set(-450, 0.1, 0);
+            scene.add(ocean);
+
+            const bTex = createBuildingTexture();
+            const neonTrim = [0xff007f, 0x00f2fe, 0xa855f7];
+
+            // Rascacielos y palmeras
+            for (let x = -80; x <= 240; x += 65) {
+                for (let z = -240; z <= 240; z += 65) {
+                    if (Math.abs(x) < 45 && Math.abs(z) < 45) continue;
+
+                    const h = Math.random() * 55 + 22;
+                    const w = 26;
+                    const bMesh = new THREE.Mesh(
+                        new THREE.BoxGeometry(w, h, w),
+                        new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.4, metalness: 0.5 })
+                    );
+                    bMesh.position.set(x, h / 2, z);
+                    bMesh.castShadow = true;
+                    bMesh.receiveShadow = true;
+                    scene.add(bMesh);
+
+                    // Corona de neón arquitectónica
+                    const trim = new THREE.Mesh(
+                        new THREE.BoxGeometry(w + 0.4, 0.6, w + 0.4),
+                        new THREE.MeshBasicMaterial({ color: neonTrim[Math.floor(Math.random() * neonTrim.length)] })
+                    );
+                    trim.position.set(x, h - 1, z);
+                    scene.add(trim);
+
+                    colliders.push({ x, z, halfW: w / 2 + 1 });
+
+                    // Añadir palmera junto a la acera
+                    createPalmTree(x - 16, z + 16);
+                }
+            }
+        }
+
+        function createPalmTree(x, z) {
+            const group = new THREE.Group();
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.25, 0.45, 9, 8),
+                new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
+            );
+            trunk.position.y = 4.5;
+            trunk.castShadow = true;
+            group.add(trunk);
+
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
+            for (let i = 0; i < 6; i++) {
+                const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4, 5), leafMat);
+                leaf.position.y = 9;
+                leaf.rotation.z = Math.PI / 2.5;
+                leaf.rotation.y = (i * Math.PI) / 3;
+                group.add(leaf);
+            }
+            group.position.set(x, 0, z);
+            scene.add(group);
+        }
+
+        function buildRealisticCharacter() {
+            player = new THREE.Group();
+
+            const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x141418, roughness: 0.85 });
+            const jeansMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.9 });
+
+            // Torso anatómico (cápsula suave en lugar de cubo)
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 1.05, 16), hoodieMat);
+            torso.position.y = 1.35;
+            torso.castShadow = true;
+            player.add(torso);
+
+            // Capucha caída detrás del cuello
+            const hood = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.11, 10, 20), hoodieMat);
+            hood.rotation.x = Math.PI / 2.3;
+            hood.position.set(0, 1.82, -0.05);
+            player.add(hood);
+
+            // Cabeza ovalada realista (Esfera escalada)
+            const headGeo = new THREE.SphereGeometry(0.28, 32, 32);
+            headGeo.scale(0.92, 1.12, 0.98);
+            const headMat = faceTex
+                ? new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.55 })
+                : new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.55 });
+            const head = new THREE.Mesh(headGeo, headMat);
+            head.position.y = 2.15;
+            // Rotar para que la textura frontal mire hacia adelante (+Z)
+            head.rotation.y = -Math.PI / 2;
+            head.castShadow = true;
+            player.add(head);
+
+            // Pelo con volumen rizado en la parte superior (como en tu foto)
+            const hairGroup = new THREE.Group();
+            for (let i = 0; i < 14; i++) {
+                const curl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), hairMat);
+                const angle = (i / 14) * Math.PI * 2;
+                curl.position.set(Math.cos(angle) * 0.18, 2.36 + (i % 2) * 0.04, Math.sin(angle) * 0.18);
+                hairGroup.add(curl);
+            }
+            const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), hairMat);
+            topHair.scale.set(1, 0.65, 1.05);
+            topHair.position.set(0, 2.34, -0.03);
+            hairGroup.add(topHair);
+            player.add(hairGroup);
+
+            // Brazos articulados
+            function makeArm(xOffset) {
+                const pivot = new THREE.Group();
+                pivot.position.set(xOffset, 1.8, 0);
+                const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.85, 12), hoodieMat);
+                armMesh.position.y = -0.4;
+                armMesh.castShadow = true;
+                pivot.add(armMesh);
+                return pivot;
+            }
+            leftArm = makeArm(-0.46);
+            rightArm = makeArm(0.46);
+            player.add(leftArm, rightArm);
+
+            // Piernas articuladas con zapatillas
+            function makeLeg(xOffset) {
+                const pivot = new THREE.Group();
+                pivot.position.set(xOffset, 0.85, 0);
+                const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.8, 12), jeansMat);
+                legMesh.position.y = -0.4;
+                legMesh.castShadow = true;
+                const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.36), shoeMat);
+                shoe.position.set(0, -0.8, 0.06);
+                pivot.add(legMesh, shoe);
+                return pivot;
+            }
+            leftLeg = makeLeg(-0.18);
+            rightLeg = makeLeg(0.18);
+            player.add(leftLeg, rightLeg);
+
+            scene.add(player);
+        }
+
+        function buildRealisticCar() {
+            car = new THREE.Group();
+
+            // Pintura metalizada estilo superdeportivo
+            const paintMat = new THREE.MeshStandardMaterial({
+                color: 0xff0066,
+                metalness: 0.85,
+                roughness: 0.18
+            });
+            const glassMat = new THREE.MeshStandardMaterial({
+                color: 0x090d16,
+                metalness: 0.95,
+                roughness: 0.05
+            });
+            const carbonMat = new THREE.MeshStandardMaterial({
+                color: 0x111111,
+                roughness: 0.5
+            });
+
+            // Carrocería baja aerodinámica
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.65, 4.8), paintMat);
+            body.position.y = 0.65;
+            body.castShadow = true;
+            car.add(body);
+
+            // Cabina inclinada (perfil deportivo)
+            const cabinGeo = new THREE.CylinderGeometry(0.85, 1.15, 2.3, 4);
+            cabinGeo.rotateY(Math.PI / 4);
+            cabinGeo.scale(1.15, 0.55, 1.35);
+            const cabin = new THREE.Mesh(cabinGeo, glassMat);
+            cabin.position.set(0, 1.2, -0.2);
+            car.add(cabin);
+
+            // Alerón trasero de fibra de carbono
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.35), carbonMat);
+            wing.position.set(0, 1.25, -2.2);
+            car.add(wing);
+
+            // Faros LED delanteros
+            const headLightMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.1), headLightMat);
+            hl1.position.set(-0.75, 0.72, 2.41);
+            const hl2 = hl1.clone(); hl2.position.x = 0.75;
+            car.add(hl1, hl2);
+
+            // Luces traseras de freno
+            const tlMat = new THREE.MeshBasicMaterial({ color: 0x991b1b });
+            const tl1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 0.1), tlMat);
+            tl1.position.set(-0.7, 0.75, -2.41);
+            const tl2 = tl1.clone(); tl2.position.x = 0.7;
+            car.add(tl1, tl2);
+            brakeLights.push(tl1, tl2);
+
+            // 4 Ruedas con llantas deportivas
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+            const coords = [[-1.15, 0.42, 1.5], [1.15, 0.42, 1.5], [-1.15, 0.42, -1.5], [1.15, 0.42, -1.5]];
+            coords.forEach(c => {
+                const wGroup = new THREE.Group();
+                const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 24), tireMat);
+                tire.rotation.z = Math.PI / 2;
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.34, 12), rimMat);
+                rim.rotation.z = Math.PI / 2;
+                wGroup.add(tire, rim);
+                wGroup.position.set(...c);
+                car.add(wGroup);
+                wheels.push(wGroup);
+            });
+
+            car.position.set(6, 0, 6);
+            scene.add(car);
+        }
+
+        function spawnCash() {
+            const mat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, roughness: 0.3 });
+            for (let i = 0; i < 30; i++) {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.45), mat);
+                mesh.position.set((Math.random() - 0.5) * 320, 1.1, (Math.random() - 0.5) * 320);
+                scene.add(mesh);
+                cashDrops.push(mesh);
+            }
+        }
+
+        function handleKeyDown(e) {
+            const k = e.key.toLowerCase();
+            keys[k] = true;
+
+            if (k === 'f') {
+                if (inCar) {
+                    inCar = false;
+                    player.visible = true;
+                    player.position.set(car.position.x - 2.2, 0, car.position.z);
+                } else if (player.position.distanceTo(car.position) < 4.5) {
+                    inCar = true;
+                    player.visible = false;
+                }
+            }
+
+            if (e.code === 'Space' && audioBlobUrl) {
+                new Audio(audioBlobUrl).play();
+            }
+        }
+
+        function hitsBuilding(x, z, r) {
+            for (let b of colliders) {
+                if (Math.abs(x - b.x) < b.halfW + r && Math.abs(z - b.z) < b.halfW + r) return true;
+            }
+            return false;
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            const sprint = keys['shift'];
+
+            if (!inCar) {
+                // Movimiento relativo a la dirección de la cámara (como en GTA V)
+                let forward = 0, right = 0;
+                if (keys['w'] || keys['arrowup']) forward += 1;
+                if (keys['s'] || keys['arrowdown']) forward -= 1;
+                if (keys['d'] || keys['arrowright']) right += 1;
+                if (keys['a'] || keys['arrowleft']) right -= 1;
+
+                const isMoving = forward !== 0 || right !== 0;
+                const moveSpeed = sprint ? 0.24 : 0.13;
+
+                if (isMoving) {
+                    const moveAngle = camYaw + Math.atan2(right, forward);
+                    const vx = -Math.sin(moveAngle) * moveSpeed;
+                    const vz = -Math.cos(moveAngle) * moveSpeed;
+
+                    if (!hitsBuilding(player.position.x + vx, player.position.z + vz, 0.5)) {
+                        player.position.x += vx;
+                        player.position.z += vz;
+                    }
+
+                    // Girar suavemente el cuerpo hacia donde camina
+                    player.rotation.y = moveAngle + Math.PI;
+
+                    // Animación realista de caminar / correr
+                    walkCycle += sprint ? 0.25 : 0.15;
+                    const swing = Math.sin(walkCycle) * (sprint ? 0.85 : 0.5);
+                    leftLeg.rotation.x = swing;
+                    rightLeg.rotation.x = -swing;
+                    leftArm.rotation.x = -swing * 0.8;
+                    rightArm.rotation.x = swing * 0.8;
+                } else {
+                    // Volver a postura relajada
+                    leftLeg.rotation.x *= 0.8;
+                    rightLeg.rotation.x *= 0.8;
+                    leftArm.rotation.x *= 0.8;
+                    rightArm.rotation.x *= 0.8;
+                }
+
+                // Cámara orbital en 3ª persona sobre el hombro
+                const camDist = 5.5;
+                const targetCam = new THREE.Vector3(
+                    player.position.x + Math.sin(camYaw) * camDist,
+                    player.position.y + 2.2 + camPitch * 3,
+                    player.position.z + Math.cos(camYaw) * camDist
+                );
+                camera.position.lerp(targetCam, 0.18);
+                camera.lookAt(player.position.x, player.position.y + 1.6, player.position.z);
+                document.getElementById('speed-val').innerText = isMoving ? (sprint ? "22" : "8") : "0";
+
+            } else {
+                // Conducción realista con aceleración, giro y freno
+                const maxSpd = sprint ? 1.65 : 1.15;
+                if (keys['w'] || keys['arrowup']) carState.speed = Math.min(maxSpd, carState.speed + 0.025);
+                if (keys['s'] || keys['arrowdown']) carState.speed = Math.max(-0.5, carState.speed - 0.03);
+                if (keys[' ']) carState.speed *= 0.9; // Freno de mano
+
+                // Encender luces de freno
+                const braking = keys['s'] || keys['arrowdown'] || keys[' '];
+                brakeLights.forEach(l => l.material.color.setHex(braking ? 0xff0000 : 0x7f1d1d));
+
+                carState.speed *= 0.975;
+
+                if (Math.abs(carState.speed) > 0.02) {
+                    const turnRate = 0.038 * Math.sign(carState.speed);
+                    if (keys['a'] || keys['arrowleft']) carState.angle += turnRate;
+                    if (keys['d'] || keys['arrowright']) carState.angle -= turnRate;
+                }
+
+                const nx = car.position.x + Math.sin(carState.angle) * carState.speed;
+                const nz = car.position.z + Math.cos(carState.angle) * carState.speed;
+
+                if (!hitsBuilding(nx, nz, 1.8)) {
+                    car.position.x = nx;
+                    car.position.z = nz;
+                } else {
+                    carState.speed = -carState.speed * 0.4;
+                }
+
+                car.rotation.y = carState.angle;
+                wheels.forEach(w => w.children[0].rotation.x += carState.speed * 0.5);
+
+                // Cámara detrás del coche
+                const camDist = 9.5;
+                const idealAngle = carState.angle + Math.PI;
+                const targetCam = new THREE.Vector3(
+                    car.position.x + Math.sin(idealAngle) * camDist,
+                    car.position.y + 3.4,
+                    car.position.z + Math.cos(idealAngle) * camDist
+                );
+                camera.position.lerp(targetCam, 0.14);
+                camera.lookAt(car.position.x, car.position.y + 1.1, car.position.z);
+
+                document.getElementById('speed-val').innerText = Math.round(Math.abs(carState.speed) * 145);
+            }
+
+            // Recoger dinero
+            const pos = inCar ? car.position : player.position;
+            cashDrops.forEach(c => {
+                c.rotation.y += 0.04;
+                if (pos.distanceTo(c.position) < 2.6) {
+                    money += 2500;
+                    document.getElementById('hud-money').innerText = "$" + money.toLocaleString().padStart(6, '0');
+                    c.position.set((Math.random() - 0.5) * 320, 1.1, (Math.random() - 0.5) * 320);
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
